@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Диск из Феста — Таймлайна загадки</title>
+<style>
+  :root {
+    --clay-dark: #5a2a17;
+    --clay: #8b4513;
+    --clay-light: #c08457;
+    --terracotta: #cb6d44;
+    --papyrus: #f1e3c6;
+    --papyrus-dark: #e4cc9c;
+    --ink: #2b1810;
+    --gold: #c9a961;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Georgia', 'Times New Roman', serif;
+    background: var(--papyrus);
+    color: var(--ink);
+    line-height: 1.6;
+    background-image:
+      radial-gradient(circle at 20% 30%, rgba(203,109,68,0.08) 0%, transparent 40%),
+      radial-gradient(circle at 80% 70%, rgba(139,69,19,0.08) 0%, transparent 40%),
+      repeating-linear-gradient(45deg, rgba(139,69,19,0.02) 0px, rgba(139,69,19,0.02) 1px, transparent 1px, transparent 4px);
+    min-height: 100vh;
+  }
+
+  /* ===== HEADER ===== */
+  header {
+    position: relative;
+    text-align: center;
+    padding: 60px 20px 40px;
+    background: linear-gradient(180deg, var(--clay-dark) 0%, var(--clay) 60%, var(--terracotta) 100%);
+    color: var(--papyrus);
+    overflow: hidden;
+    border-bottom: 6px double var(--gold);
+  }
+
+  header::before {
+    content: "";
+    position: absolute;
+    top: -50px; left: -50px; right: -50px; bottom: -50px;
+    background-image:
+      repeating-radial-gradient(circle at 10% 20%, transparent 0, transparent 40px, rgba(201,169,97,0.08) 40px, rgba(201,169,97,0.08) 42px),
+      repeating-radial-gradient(circle at 90% 80%, transparent 0, transparent 50px, rgba(201,169,97,0.06) 50px, rgba(201,169,97,0.06) 52px);
+    pointer-events: none;
+  }
+
+  h1 {
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-variant: small-caps;
+    letter-spacing: 3px;
+    margin-bottom: 10px;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+    position: relative;
+    z-index: 1;
+  }
+
+  .subtitle {
+    font-size: 1.2rem;
+    font-style: italic;
+    opacity: 0.9;
+    max-width: 700px;
+    margin: 0 auto 20px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .disc-wrapper {
+    position: relative;
+    width: 180px;
+    height: 180px;
+    margin: 20px auto;
+    z-index: 1;
+  }
+
+  .disc {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 35% 35%, #d9a06b 0%, var(--clay-light) 30%, var(--clay) 70%, #3a1a0c 100%);
+    position: relative;
+    box-shadow:
+      inset 0 0 30px rgba(0,0,0,0.5),
+      0 10px 30px rgba(0,0,0,0.4);
+    animation: rotate 80s linear infinite;
+  }
+
+  .disc::before {
+    content: "";
+    position: absolute;
+    inset: 10px;
+    border-radius: 50%;
+    border: 2px solid rgba(43,24,16,0.4);
+    box-shadow: inset 0 0 10px rgba(0,0,0,0.3);
+  }
+
+  .spiral-line {
+    position: absolute;
+    inset: 20px;
+    border-radius: 50%;
+    border: 1px dashed rgba(43,24,16,0.35);
+  }
+  .spiral-line:nth-child(2) { inset: 35px; }
+  .spiral-line:nth-child(3) { inset: 50px; }
+  .spiral-line:nth-child(4) { inset: 65px; }
+
+  @keyframes rotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .disc-center {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #3a1a0c, var(--clay-dark));
+    box-shadow: 0 0 8px rgba(0,0,0,0.6);
+  }
+
+  .symbols-mini {
+    position: absolute;
+    top: 20px; left: 50%;
+    transform: translateX(-50%);
+    font-size: 10px;
+    color: var(--ink);
+    opacity: 0.6;
+  }
+
+  /* ===== INTRO ===== */
+  .intro {
+    max-width: 900px;
+    margin: 40px auto;
+    padding: 30px 40px;
+    background: linear-gradient(180deg, #f7ebd0, var(--papyrus));
+    border: 1px solid var(--clay-light);
+    border-left: 6px solid var(--terracotta);
+    border-radius: 4px;
+    box-shadow: 0 4px 12px rgba(90,42,23,0.1);
+    font-size: 1.05rem;
+  }
+  .intro h2 {
+    color: var(--clay-dark);
+    font-variant: small-caps;
+    margin-bottom: 12px;
+    letter-spacing: 2px;
+  }
+
+  /* ===== FILTER BUTTONS ===== */
+  .filters {
+    max-width: 1100px;
+    margin: 20px auto;
+    padding: 0 20px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+  }
+  .filter-btn {
+    padding: 8px 18px;
+    border: 2px solid var(--clay);
+    background: var(--papyrus);
+    color: var(--clay-dark);
+    font-family: inherit;
+    font-size: 0.95rem;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.25s;
+    font-variant: small-caps;
+    letter-spacing: 1px;
+  }
+  .filter-btn:hover { background: var(--clay-light); color: var(--papyrus); }
+  .filter-btn.active {
+    background: var(--clay);
+    color: var(--papyrus);
+    box-shadow: 0 3px 8px rgba(90,42,23,0.3);
+  }
+
+  /* ===== TIMELINE ===== */
+  .timeline-container {
+    position: relative;
+    max-width: 1100px;
+    margin: 50px auto;
+    padding: 20px;
+  }
+
+  .timeline-line {
+    position: absolute;
+    left: 50%;
+    top: 0; bottom: 0;
+    width: 4px;
+    background: linear-gradient(180deg, transparent 0%, var(--clay) 5%, var(--clay) 95%, transparent 100%);
+    transform: translateX(-50%);
+    border-radius: 2px;
+  }
+
+  .timeline-line::before, .timeline-line::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: var(--gold);
+    border: 3px solid var(--clay-dark);
+  }
+  .timeline-line::before { top: -5px; }
+  .timeline-line::after { bottom: -5px; }
+
+  .event {
+    position: relative;
+    width: 50%;
+    padding: 20px 40px;
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .event.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .event.left { left: 0; text-align: right; }
+  .event.right { left: 50%; text-align: left; }
+
+  .dot {
+    position: absolute;
+    top: 35px;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: var(--terracotta);
+    border: 4px solid var(--papyrus);
+    box-shadow: 0 0 0 3px var(--clay), 0 4px 8px rgba(0,0,0,0.2);
+    z-index: 2;
+    cursor: pointer;
+    transition: transform 0.25s, background 0.25s;
+  }
+  .event.left .dot { right: -11px; }
+  .event.right .dot { left: -11px; }
+  .dot:hover, .dot.active-dot {
+    transform: scale(1.4);
+    background: var(--gold);
+  }
+
+  .card {
+    display: inline-block;
+    max-width: 100%;
+    background: linear-gradient(135deg, #fdf6e3 0%, #f0e0bc 100%);
+    border: 1px solid var(--clay-light);
+    border-radius: 6px;
+    padding: 20px;
+    box-shadow: 0 6px 16px rgba(90,42,23,0.15);
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+    text-align: left;
+  }
+  .event.left .card { text-align: right; }
+
+  .card:hover {
+    transform: translateY(-4px) scale(1.02);
+    box-shadow: 0 12px 24px rgba(90,42,23,0.25);
+    border-color: var(--gold);
+  }
+
+  .card::before {
+    content: "";
+    position: absolute;
+    top: 20px;
+    width: 20px;
+    height: 20px;
+    background: #f0e0bc;
+    border: 1px solid var(--clay-light);
+    transform: rotate(45deg);
+  }
+  .event.left .card::before {
+    right: -11px;
+    border-left: none;
+    border-bottom: none;
+  }
+  .event.right .card::before {
+    left: -11px;
+    border-right: none;
+    border-top: none;
+  }
+
+  .date-tag {
+    display: inline-block;
+    background: var(--clay);
+    color: var(--papyrus);
+    padding: 4px 14px;
+    border-radius: 3px;
+    font-weight: bold;
+    font-size: 0.9rem;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+    font-variant: small-caps;
+  }
+
+  .card h3 {
+    color: var(--clay-dark);
+    margin-bottom: 8px;
+    font-size: 1.15rem;
+    line-height: 1.3;
+  }
+  .card p {
+    color: var(--ink);
+    font-size: 0.95rem;
+    opacity: 0.85;
+  }
+  .card .category {
+    display: inline-block;
+    margin-top: 10px;
+    font-size: 0.75rem;
+    padding: 2px 10px;
+    border-radius: 10px;
+    font-variant: small-caps;
+    letter-spacing: 1px;
+  }
+  .cat-creation { background: #e8d5a0; color: #5a2a17; }
+  .cat-discovery { background: #d4a574; color: #2b1810; }
+  .cat-theory { background: #c9a961; color: #2b1810; }
+  .cat-controversy { background: #cb6d44; color: #f1e3c6; }
+  .cat-modern { background: #8b4513; color: #f1e3c6; }
+  .cat-related { background: #6b4423; color: #f1e3c6; }
+
+  /* ===== MODAL ===== */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(20,10,5,0.8);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 20px;
+    backdrop-filter: blur(4px);
+    animation: fadeIn 0.3s;
+  }
+  .modal-overlay.open { display: flex; }
+
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(30px) scale(0.95); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .modal {
+    background: linear-gradient(135deg, #fdf6e3, #f0e0bc);
+    max-width: 650px;
+    width: 100%;
+    max-height: 85vh;
+    overflow-y: auto;
+    border-radius: 8px;
+    border: 3px double var(--gold);
+    padding: 40px;
+    position: relative;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+    animation: slideUp 0.4s;
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 12px; right: 16px;
+    width: 32px; height: 32px;
+    border: none;
+    background: var(--clay);
+    color: var(--papyrus);
+    border-radius: 50%;
+    font-size: 1.2rem;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background 0.2s, transform 0.2s;
+    line-height: 1;
+  }
+  .modal-close:hover { background: var(--terracotta); transform: rotate(90deg); }
+
+  .modal-date {
+    display: inline-block;
+    background: var(--clay);
+    color: var(--papyrus);
+    padding: 6px 18px;
+    border-radius: 3px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    font-variant: small-caps;
+    margin-bottom: 14px;
+  }
+  .modal h2 {
+    color: var(--clay-dark);
+    margin-bottom: 18px;
+    font-variant: small-caps;
+    letter-spacing: 2px;
+    border-bottom: 2px solid var(--gold);
+    padding-bottom: 10px;
+  }
+  .modal p {
+    margin-bottom: 14px;
+    font-size: 1.02rem;
+  }
+  .modal .factoid {
+    background: rgba(203,109,68,0.12);
+    border-left: 4px solid var(--terracotta);
+    padding: 12px 16px;
+    margin: 16px 0;
+    border-radius: 0 4px 4px 0;
+    font-style: italic;
+  }
+
+  /* ===== RELATED SECTION ===== */
+  .related {
+    max-width: 1100px;
+    margin: 60px auto;
+    padding: 0 20px;
+  }
+  .related h2 {
+    text-align: center;
+    color: var(--clay-dark);
+    font-variant: small-caps;
+    letter-spacing: 3px;
+    font-size: 2rem;
+    margin-bottom: 30px;
+  }
+  .related-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 24px;
+  }
+  .related-card {
+    background: linear-gradient(135deg, #fdf6e3, #e4cc9c);
+    border: 1px solid var(--clay-light);
+    border-radius: 6px;
+    padding: 24px;
+    box-shadow: 0 6px 16px rgba(90,42,23,0.15);
+    transition: all 0.3s;
+    cursor: pointer;
+  }
+  .related-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 12px 24px rgba(90,42,23,0.25);
+  }
+  .related-card h3 {
+    color: var(--clay-dark);
+    margin-bottom: 10px;
+    font-variant: small-caps;
+    letter-spacing: 2px;
+  }
+  .related-card .year {
+    color: var(--terracotta);
+    font-weight: bold;
+    font-size: 0.9rem;
+    margin-bottom: 10px;
+  }
+
+  /* ===== FOOTER ===== */
+  footer {
+    text-align: center;
+    padding: 40px 20px;
+    background: var(--clay-dark);
+    color: var(--papyrus);
+    margin-top: 60px;
+    border-top: 6px double var(--gold);
+    font-style: italic;
+  }
+  footer .sig {
+    margin-top: 10px;
+    font-size: 0.9rem;
+    opacity: 0.7;
+  }
+
+  /* ===== SCROLL TO TOP ===== */
+  .scroll-top {
+    position: fixed;
+    bottom: 30px; right: 30px;
+    width: 48px; height: 48px;
+    background: var(--clay);
+    color: var(--papyrus);
+    border: 2px solid var(--gold);
+    border-radius: 50%;
+    font-size: 1.3rem;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.3s, transform 0.3s;
+    z-index: 50;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  }
+  .scroll-top.visible { opacity: 1; }
+  .scroll-top:hover { background: var(--terracotta); transform: translateY(-3px); }
+
+  /* ===== PROGRESS BAR ===== */
+  .progress-bar {
+    position: fixed;
+    top: 0; left: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--gold), var(--terracotta));
+    width: 0%;
+    z-index: 101;
+    transition: width 0.1s;
+  }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 768px) {
+    .timeline-line { left: 20px; }
+    .event {
+      width: 100%;
+      left: 0 !important;
+      padding: 15px 15px 15px 55px;
+      text-align: left !important;
+    }
+    .event .dot { left: 9px !important; right: auto !important; top: 30px; }
+    .event.left .card, .event.right .card { text-align: left; }
+    .card::before { display: none; }
+    .intro { padding: 20px; margin: 20px; }
+    .modal { padding: 25px; }
+    h1 { font-size: 1.8rem; }
+    .disc-wrapper { width: 130px; height: 130px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progressBar"></div>
+
+<header>
+  <h1>☉ Диск из Феста ☉</h1>
+  <p class="subtitle">~1700 г. до н.э. — загадка, спрятанная в глине. Никто не знает, что на ней написано.</p>
+  <div class="disc-wrapper">
+    <div class="disc">
+      <div class="spiral-line"></div>
+      <div class="spiral-line"></div>
+      <div class="spiral-line"></div>
+      <div class="spiral-line"></div>
+      <div class="disc-center"></div>
+    </div>
+  </div>
+</header>
+
+<section class="intro">
+  <h2>О чём эта история</h2>
+  <p>
+    Летом 1908 года итальянский археолог Луиджи Пернье в минойском дворце Фест на юге Крита
+    нашёл обычный на вид обожжённый глиняный диск диаметром около 15 см. Но обе его стороны
+    покрывала спираль из странных, аккуратно оттиснутых штампами знаков — 241 отметка,
+    сгруппированная в 61 «слово». Ничего подобного в минойской культуре больше не нашли.
+  </p>
+  <p style="margin-top:10px;">
+    За прошедшее столетие были предложены сотни дешифровок: древнегреческий, ликийский,
+    хеттский, лувийский, семитские языки, даже гимн богине-матери, календарь, молитва,
+    геометрическая головоломка и… подделка, сфабрикованная самим Пернье. Диск не сдаётся.
+    На этой странице — вся таймлайна загадки с ключевыми поворотами.
+  </p>
+</section>
+
+<div class="filters" id="filters">
+  <button class="filter-btn active" data-filter="all">Все события</button>
+  <button class="filter-btn" data-filter="creation">Создание</button>
+  <button class="filter-btn" data-filter="discovery">Находка</button>
+  <button class="filter-btn" data-filter="theory">Дешифровки</button>
+  <button class="filter-btn" data-filter="controversy">Споры</button>
+  <button class="filter-btn" data-filter="modern">Новейшее время</button>
+</div>
+
+<div class="timeline-container">
+  <div class="timeline-line"></div>
+  <div id="timeline"></div>
+</div>
+
+<section class="related">
+  <h2>⋇ Братья по неразгаданности ⋇</h2>
+  <div class="related-grid">
+    <div class="related-card" data-related="rongorongo">
+      <h3>Ронго-ронго</h3>
+      <div class="year">Остров Пасхи, ~XVIII в.</div>
+      <p>Деревянные таблички с рядами странных глифов, предположительно единственная письменность
+        Полинезии. Из десятков текстов не прочитан ни один. Как и Фестский диск, возможно,
+        вообще не является письмом.</p>
+    </div>
+    <div class="related-card" data-related="voynich">
+      <h3>Манускрипт Войнича</h3>
+      <div class="year">Италия(?), ~XV в.</div>
+      <p>Иллюстрированная книга на неизвестном языке с неизвестным алфавитом. 240 страниц
+        ботаники, астрономии, биологии и рецептов — ни одно растение не опознано, ни одно
+        слово не переведено. Криптографы взломали «Энигму», но не его.</p>
+    </div>
+    <div class="related-card" data-related="indus">
+      <h3>Письменность долины Инда</h3>
+      <div class="year">~2600–1900 до н.э.</div>
+      <p>Тысячи печатей с короткими надписями (в среднем 4–5 символов) из Хараппы и Мохенджо-Даро.
+        Споры о том, письмо это или гербы-тотемы, длятся уже 90 лет. Двуязычный текст, как
+        Розеттский камень, до сих пор не найден.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div>☉ «Там, где кончается факт, начинается легенда» ☉</div>
+  <div class="sig">
+	Интерактивная таймлайна. Клик на карточку или кружок на линии — подробности. <br>
+	<а href="https://untoldarchive.com/phaistos-disc-interactive-timeline/">Диск из Феста - новая версия сайта</а>
+  </div>
+</footer>
+
+<button class="scroll-top" id="scrollTop" title="Наверх">↑</button>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modal">
+    <button class="modal-close" id="modalClose">✕</button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<script>
+  // ===== DATA =====
+  const events = [
+    {
+      date: "~1700 до н.э.",
+      title: "Диск обжигают в Фесте",
+      category: "creation",
+      catLabel: "Создание",
+      short: "В минойском дворце на Крите кто-то создаёт 15-сантиметровый глиняный диск и штампует на нём 241 знак.",
+      full: [
+        "Дворец в Фесте — второй по величине минойский дворец после Кносса. В слое среднеминойского периода MM III (ок. 1700 г. до н.э.) находят маленький диск из обожжённой глины. 15,8–16 см в диаметре, 1,6–2,1 см толщиной, симметричный, обе стороны покрыты спиралью из оттисков.",
+        "Уникальность в том, что знаки не процарапаны, а оттиснуты отдельными штампами — это едва ли не первый в истории пример подвижного набора текста. Всего на диске 45 различных символов (плюс знаки-разделители), многие изображают узнаваемые фигуры: бегущего человека, голову в плюмаже, шкуру животного, щит, стрелу, лодку, топор-лабрис, цветок крокуса.",
+        "Кто его сделал? Жрец? Ремесленник? Привезли ли его на Крит с материка (из Малой Азии или Ликии)? Неизвестно. Важно одно: никаких других надписей этой «письменности» не найдено нигде в бассейне Эгеиды."
+      ],
+      factoid: "241 знак · 45 уникальных символов · 61 слово-группа · спирали с двух сторон"
+    },
+    {
+      date: "~1450 до н.э.",
+      title: "Катастрофа и забвение",
+      category: "creation",
+      catLabel: "Создание",
+      short: "Извержение Санторина (Теры) и/или вторжение микенцев — дворцы горят, диск оказывается в руинах.",
+      full: [
+        "В районе 1450 г. до н.э. минойские дворцы на Крите один за другим гибнут в огне. Виной тому могло быть извержение вулкана на Санторине, землетрясения, вторжение греков-микенцев с материка или всё сразу.",
+        "Фестский дворец тоже разрушен. В подвале «храма/склада CELLA VII» диск падает на пол и запекается в пожаре — именно этот обжиг, возможно, и сохранил его на 3400 лет. После этого о нём забывают вплоть до XX века."
+      ],
+      factoid: "Пожар фактически «допёк» диск, сделав его твёрже обычной необожжённой таблички."
+    },
+    {
+      date: "3 июля 1908",
+      title: "Пернье находит диск",
+      category: "discovery",
+      catLabel: "Находка",
+      short: "Итальянская археологическая миссия под руководством Луиджи Пернье раскапывает Фест. В ячейке 8 одного из зданий — он.",
+      full: [
+        "Раскопки в Фесте вела итальянская школа археологии в Афинах (Federico Halbherr и Luigi Pernier). В своём дневнике Пернье описывает находку так: «в помещении № 8, к северу от входа, в слое чёрной земли, смешанной с золой и обломками», найден диск и с ним обломанная табличка Linear A PH-1.",
+        "Находка немедленно привлекает внимание: это не линейное письмо А и не иероглифика, уже известные по Криту. Перед учёными была совершенно новая система знаков, и они даже не могли сказать, на каком языке написан текст."
+      ],
+      factoid: "Пернье также нашёл поблизости табличку Линейного А — но она была фрагментирована и не могла послужить «Розеттским камнём»."
+    },
+    {
+      date: "1909",
+      title: "Первая публикация",
+      category: "discovery",
+      catLabel: "Находка",
+      short: "Пернье издаёт в «Rendiconti della Reale Accademia dei Lincei» первое описание и прориси диска.",
+      full: [
+        "Уже через год после находки выходит первое научное описание. Впрочем, качество фотографий и прорисей оставляло желать лучшего, и на долгие десятилетия исследователи работали по неточным копиям. Это породит многие ошибки: знаки переворачивали, неверно группировали и неправильно подсчитывали.",
+        "Сразу же появляются первые любительские и научные попытки прочесть текст — кто-то видел в нём этрусский, кто-то карийский, кто-то вообще алфавит, похожий на кипрский."
+      ],
+      factoid: "Споры о том, какой из двух сторон следует считать «лицевой» (сторона А с «цветком» в центре или сторона Б), продолжаются до сих пор."
+    },
+    {
+      date: "1910–1920-е",
+      title: "Первые дешифровки",
+      category: "theory",
+      catLabel: "Дешифровки",
+      short: "Десятки исследователей предлагают свои переводы. Ни один не подтверждается.",
+      full: [
+        "Археолог Эванс, открыватель Кносса, считал знаки пиктографическим прото-письмом минойцев. А. Хомоллас видел в диске греческий дорический текст. Джордж Хемпель выдвинул версию, что это календарь. Ф. Шахермейр предполагал индоевропейский язык Малой Азии.",
+        "Проблема была фундаментальной: у исследователей не было ни малейшего представления о языке, ни параллельных текстов, ни двуязычных надписей. Любая дешифровка могла опираться только на внутренние предположения автора."
+      ]
+    },
+    {
+      date: "1950–1960-е",
+      title: "Гипотезы умножаются",
+      category: "theory",
+      catLabel: "Дешифровки",
+      short: "Бедржих Грозный (дешифровщик хеттского), В. Георг, Й. Фак и другие предлагают новые прочтения.",
+      full: [
+        "Знаменитый чешский лингвист Бедржих Грозный, взломавший хеттский клинописный код, объявил, что текст на диске написан на хеттском языке. Его перевод начинался: «Мой господин, великий царь…» и был гимном богу Тархуну. Но его прочтения знаков были произвольными и сообщество не приняло гипотезу.",
+        "Другие авторы находили в диске лувийский, ликийский, карийский, семитский, даже баскский и финно-угорский корни. В середине 1960-х Леон Поммероль насчитал уже более 60 серьёзных попыток дешифровки — и ни одна не была консенсусом."
+      ],
+      factoid: "К 1960-м году количество «переводов» уже превышало количество строк на диске."
+    },
+    {
+      date: "1970-е",
+      title: "Статистика и Сайрус Гордон",
+      category: "theory",
+      catLabel: "Дешифровки",
+      short: "Американский семитолог Сайрус Гордон заявляет, что язык диска — семитский, а текст — гимн богине Анат.",
+      full: [
+        "Гордон, известный специалист по Угариту и эгеистике, утверждал, что текст читается по спирали наружу, а отдельные знаки соответствуют семитским буквам. По его версии, речь шла о гимне, восхваляющем хурритскую/семитскую богиню.",
+        "Одновременно статистики — Эйвон Фэйрвезер и другие — стали применять к диску частотный анализ. Они показали, что последовательности знаков ведут себя как осмысленный текст (а не случайный набор), то есть это, по-видимому, действительно письменность, а не украшение."
+      ]
+    },
+    {
+      date: "1980–1990-е",
+      title: "Джеред Ковач и лувийская гипотеза",
+      category: "theory",
+      catLabel: "Дешифровки",
+      short: "Одна из самых обсуждаемых современных версий: диск написан лувийскими иероглифами.",
+      full: [
+        "Американский исследователь Джеред Ковач утверждал, что сопоставил знаки диска с лувийскими иероглифами (письменностью анатолийской группы индоевропейских языков, использовавшейся в Хеттской империи и в позднебронзовом веке). По его чтению, это лувийский ритуальный текст: молитва царствующей жрицы или призыв к богу грома Тархунту.",
+        "Версия была опубликована в рецензируемых изданиях и привлекла внимание, но у неё есть и сильные критики: многие знаки Ковач переворачивал или объединял по своему усмотрению. Параллельно другой учёный, Отто Зельхайм, и вовсе объявил диск древней версией игры с костями."
+      ]
+    },
+    {
+      date: "2008",
+      title: "Версия подделки: Айзенберг",
+      category: "controversy",
+      catLabel: "Споры",
+      short: "Американский искусствовед Джером Айзенберг заявляет, что диск — фальшивка 1908 года, изготовленная Пернье.",
+      full: [
+        "В журнале Minerva Джером Айзенберг опубликовал скандальную статью. Его аргументы: диск идеально ровный для ручной работы бронзового века; линейная прорисовка спирали слишком точна; знаки напоминают иллюстрации из книг, которые Пернье мог читать; а сама находка, сделанная в частной комнате, не имела независимых свидетелей.",
+        "По версии Айзенберга, Пернье, под давлением конкуренции с англичанами (Эванс в Кноссе) и американцами, сфабриковал реликвию, чтобы сделать громкую находку. И действительно, диск сделал раскопки в Фесте всемирно известными.",
+        "Однако большая часть археологов версию отвергает: термолюминесцентное датирование в 1990-х (в Оксфорде) показало возраст глины около 3700 лет, а сама керамика по составу соответствует критским глинам. Правда, сторонники подделки утверждают, что Пернье мог использовать подлинную древнюю заготовку."
+      ],
+      factoid: "Термолюминесценция показала: глина была обожжена около XVII века до н.э. — или Пернье специально обжёг древнюю болванку."
+    },
+    {
+      date: "2010-е",
+      title: "3D-сканирование и новые фото",
+      category: "modern",
+      catLabel: "Новейшее время",
+      short: "Ираклионский музей сканирует диск в высоком разрешении. Учёные видят знаки, неразличимые глазом.",
+      full: [
+        "Команда под руководством д-ра Гарета Оуэнса (Греция) при поддержке Ираклионского археологического музея провела высокоточное PTM/RTI-сканирование (отражательная трансформационная визуализация) обеих сторон диска. Выяснилось: некоторые знаки расположены не так, как казалось по ранним прорисям, отдельные линии читаются точнее.",
+        "Оуэнс предположил, что текст — это «гимн минойской богине-матери», а язык — минойский (тот же, что и в Линейном А). Впрочем, Линейное А само до сих пор не дешифровано."
+      ]
+    },
+    {
+      date: "2014–2018",
+      title: "Снова и снова: хеттский, иврит, греческий",
+      category: "theory",
+      catLabel: "Дешифровки",
+      short: "Питер Ревилл (ликийский), Брайан Патрик (древнегреческий), Адам Мартин (молитва богине) — новые попытки продолжаются.",
+      full: [
+        "На волне новых сканов появилась очередная волна дешифровок. Дебора Харсл считала знаки ребусами на лувийском. Геннадий Гриневич увидел в тексте праславянский. А. Ф. Плакиас объявил о греческом переводе, касающемся морского путешествия.",
+        "Любопытный эффект: почти каждая «дешифровка» убедительно звучит для её автора, но не убеждает никого другого. Сообщество относится ко всем новым версиям с крайним скептицизмом."
+      ]
+    },
+    {
+      date: "2020-е",
+      title: "ИИ подключается, но…",
+      category: "modern",
+      catLabel: "Новейшее время",
+      short: "Нейросети и алгоритмы кластеризации пытаются найти паттерны. Пока безрезультатно.",
+      full: [
+        "Несколько независимых групп применили методы машинного обучения для анализа структуры текста. Результаты подтвердили старое наблюдение: знаки распределены не как случайная последовательность, а как осмысленный текст с закономерностями, характерными для натурального языка (закон Ципфа, коллокации).",
+        "Но что именно там написано, ИИ не ответил. Слишком короткий корпус (всего 241 знак). Для надёжной дешифровки нужно в разы больше текста или билингва.",
+        "На 2025 год диск по-прежнему остаётся самым известным нерасшифрованным европейским артефактом бронзового века. Он выставлен в Археологическом музее Ираклиона под пуленепробиваемым стеклом."
+      ],
+      factoid: "241 знак — это объём примерно одного короткого абзаца. Почти любая дешифровка столь короткого текста недоказуема."
+    }
+  ];
+
+  const relatedContent = {
+    rongorongo: {
+      title: "Ронго-ронго — глифы с острова Пасхи",
+      body: [
+        "В 1860-е годы миссионеры на Рапа-Нуи увидели у местных жителей деревянные таблички, покрытые рядами странных значков — человечков, птиц, рыб, геометрических фигур. Написаны они были так называемым обратным бустрофедоном: читатель доходил до конца строки, переворачивал табличку и продолжал чтение вверх ногами.",
+        "Почти все таблички были сожжены или вывезены — сохранилось около 25 предметов в музеях мира. Ни одна не расшифрована. Старый рапануйский язык известен из полинезийской лингвистики, но надписи могут оказаться не фонетическим письмом, а мнемоническими знаками для генеалогий и песен, как кипу у инков.",
+        "Как и Фестский диск, ронго-ронго — одинокая система без «Розеттского камня». Разве что короче: всего около 14 000 знаков на всех табличках вместе взятых."
+      ],
+      factoid: "Вожди Рапа-Нуи в XIX веке утверждали, что только небольшая элита умеет читать эти знаки — и с их смертью знание угасло."
+    },
+    voynich: {
+      title: "Манускрипт Войнича",
+      body: [
+        "В 1912 году польский антиквар Вильфрид Войнич приобрёл в иезуитском монастыре под Римом загадочную рукопись на 240 страницах из пергамента, с цветными иллюстрациями. Книга датируется по углероду примерно 1404–1438 годами. Язык не опознан, алфавит не имеет аналогов.",
+        "Манускрипт разделён на разделы: ботаника (неизвестные растения), астрономия (странные диаграммы созвездий), биология (купальни с нимфами), фармакология (сосуды с травами) и «рецепты». Ни одно растение не удаётся уверенно идентифицировать. Криптоаналитики времён обеих мировых войн, взломавшие немецкие и японские шифры, не справились с манускриптом.",
+        "Теории: это зашифрованный естественный язык, это неизвестный искусственный язык, это розыгрыш средневекового алхимика, это подделка XVI века, сделанная для продажи императору Рудольфу II за большие деньги. В 2010–2020-е годы исследователи склоняются к тому, что текст написан на каком-то из романских языков (возможно, вульгарной латыни или диалекте итальянского) упрощённым слоговым шифром — но убедительного перевода всё ещё нет."
+      ],
+      factoid: "Радиоуглеродный анализ подтвердил подлинность пергамента, но это не значит, что содержание осмысленно — это может быть средневековая «глокая куздра».",
+    },
+    indus: {
+      title: "Письменность долины Инда",
+      body: [
+        "Около 4000 печатей и фрагментов с короткими надписями находят в городах Хараппской цивилизации: Мохенджо-Даро, Хараппа, Лотхал и других, датируются 2600–1900 гг. до н.э. Это одна из самых древних «письменностей» мира — если это вообще письменность.",
+        "Надписи крайне короткие: в среднем 4–5 символов, самое длинное — 17 знаков. Высказываются гипотезы о дравидском языке, индоарийском, даже о языке-изоляте. Попытки найти параллели с протоэламским, критским иероглифическим письмом результатов не дали.",
+        "В 2004 году лингвист С. Фармер и его коллеги вообще заявили, что это не письмо, а система религиозных и родовых символов-гербов. Споры продолжаются. Как и с Фестским диском, главный враг исследователей — крошечный объём текста и отсутствие билингвы."
+      ]
+    }
+  };
+
+  // ===== RENDER TIMELINE =====
+  const timelineEl = document.getElementById('timeline');
+  events.forEach((ev, i) => {
+    const side = i % 2 === 0 ? 'left' : 'right';
+    const div = document.createElement('div');
+    div.className = `event ${side}`;
+    div.dataset.category = ev.category;
+    div.innerHTML = `
+      <div class="dot" data-index="${i}"></div>
+      <div class="card" data-index="${i}">
+        <span class="date-tag">${ev.date}</span>
+        <h3>${ev.title}</h3>
+        <p>${ev.short}</p>
+        <span class="category cat-${ev.category}">${ev.catLabel}</span>
+      </div>
+    `;
+    timelineEl.appendChild(div);
+  });
+
+  // ===== INTERSECTION OBSERVER (fade in) =====
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.event').forEach(el => observer.observe(el));
+
+  // ===== MODAL LOGIC =====
+  const overlay = document.getElementById('modalOverlay');
+  const modalContent = document.getElementById('modalContent');
+  const modalClose = document.getElementById('modalClose');
+  const modalEl = document.getElementById('modal');
+
+  function openEventModal(index) {
+    const ev = events[index];
+    modalContent.innerHTML = `
+      <span class="modal-date">${ev.date}</span>
+      <h2>${ev.title}</h2>
+      ${ev.full.map(p => `<p>${p}</p>`).join('')}
+      ${ev.factoid ? `<div class="factoid">☉ ${ev.factoid}</div>` : ''}
+      <p style="margin-top:20px; font-size:0.9rem; opacity:0.7; font-variant: small-caps; letter-spacing: 1px;">
+        Категория: ${ev.catLabel}
+      </p>
+    `;
+    overlay.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    document.querySelectorAll('.dot.active-dot').forEach(d => d.classList.remove('active-dot'));
+    const activeDot = document.querySelector(`.dot[data-index="${index}"]`);
+    if (activeDot) activeDot.classList.add('active-dot');
+  }
+
+  function openRelatedModal(key) {
+    const rel = relatedContent[key];
+    modalContent.innerHTML = `
+      <h2>${rel.title}</h2>
+      ${rel.body.map(p => `<p>${p}</p>`).join('')}
+      ${rel.factoid ? `<div class="factoid">☉ ${rel.factoid}</div>` : ''}
+    `;
+    overlay.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModal() {
+    overlay.classList.remove('open');
+    document.body.style.overflow = '';
+    document.querySelectorAll('.dot.active-dot').forEach(d => d.classList.remove('active-dot'));
+  }
+
+  document.addEventListener('click', (e) => {
+    const card = e.target.closest('.card');
+    const dot = e.target.closest('.dot');
+    const rel = e.target.closest('.related-card');
+    if (card) openEventModal(parseInt(card.dataset.index));
+    else if (dot) openEventModal(parseInt(dot.dataset.index));
+    else if (rel) openRelatedModal(rel.dataset.related);
+  });
+
+  modalClose.addEventListener('click', closeModal);
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) closeModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && overlay.classList.contains('open')) closeModal();
+  });
+
+  // ===== FILTERS =====
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const filter = btn.dataset.filter;
+      document.querySelectorAll('.event').forEach(ev => {
+        if (filter === 'all' || ev.dataset.category === filter) {
+          ev.style.display = '';
+        } else {
+          ev.style.display = 'none';
+        }
+      });
+    });
+  });
+
+  // ===== SCROLL PROGRESS + SCROLL TOP =====
+  const progressBar = document.getElementById('progressBar');
+  const scrollTopBtn = document.getElementById('scrollTop');
+  window.addEventListener('scroll', () => {
+    const h = document.documentElement;
+    const scrolled = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+    progressBar.style.width = scrolled + '%';
+    if (h.scrollTop > 400) scrollTopBtn.classList.add('visible');
+    else scrollTopBtn.classList.remove('visible');
+  });
+  scrollTopBtn.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+</script>
+</body>
+</html>
